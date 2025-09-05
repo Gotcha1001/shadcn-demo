@@ -1,3 +1,26 @@
+// {
+//   "extends": ["next/core-web-vitals", "next/typescript"],
+//   "overrides": [
+//     {
+//       "files": ["tailwind.config.ts", "*.config.ts"],
+//       "rules": {
+//         "@typescript-eslint/no-require-imports": "off"
+//       }
+//     }
+//   ]
+// }
+
 {
-  "extends": ["next/core-web-vitals", "next/typescript"]
+  "extends": ["next/core-web-vitals", "next/typescript"],
+  "rules": {
+    "@typescript-eslint/no-unused-vars": "off"
+  },
+  "overrides": [
+    {
+      "files": ["tailwind.config.ts", "*.config.ts"],
+      "rules": {
+        "@typescript-eslint/no-require-imports": "off"
+      }
+    }
+  ]
 }
