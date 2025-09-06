@@ -255,7 +255,7 @@ import {
   Search,
   Settings,
   User2,
-  Wallet, // New icon for Payments
+  Wallet,
 } from "lucide-react";
 import {
   Sidebar,
@@ -287,7 +287,8 @@ import {
   CollapsibleTrigger,
   CollapsibleContent,
 } from "./ui/collapsible";
-import { usePathname } from "next/navigation"; // For active route detection
+import { usePathname } from "next/navigation";
+import { useUser } from "@clerk/nextjs"; // Import Clerk's useUser
 
 const items = [
   {
@@ -308,11 +309,11 @@ const items = [
   {
     title: "Payments",
     url: "/payments",
-    icon: Wallet, // Use Wallet icon for Payments
+    icon: Wallet,
   },
   {
-    title: "Users",
-    url: "/users",
+    title: "Profile", // Changed from "Users" to "Profile" for clarity
+    url: "/users", // Fallback for signed-out users
     icon: User2,
   },
   {
@@ -328,7 +329,11 @@ const items = [
 ];
 
 const AppSidebar = () => {
-  const pathname = usePathname(); // Get current route
+  const pathname = usePathname();
+  const { user, isSignedIn } = useUser(); // Get user data from Clerk
+
+  // Dynamically set the Profile link based on user's Clerk ID
+  const profileUrl = isSignedIn && user?.id ? `/users/${user.id}` : "/users";
 
   return (
     <Sidebar collapsible="icon">
@@ -360,14 +365,16 @@ const AppSidebar = () => {
                   <SidebarMenuButton
                     asChild
                     className={
-                      // Highlight active route
                       pathname === item.url ||
-                      (item.title === "Users" && pathname.startsWith("/users"))
+                      (item.title === "Profile" &&
+                        pathname.startsWith("/users"))
                         ? "bg-accent text-accent-foreground"
                         : ""
                     }
                   >
-                    <Link href={item.url}>
+                    <Link
+                      href={item.title === "Profile" ? profileUrl : item.url}
+                    >
                       <item.icon />
                       <span>{item.title}</span>
                     </Link>
@@ -481,11 +488,14 @@ const AppSidebar = () => {
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <SidebarMenuButton className="text-indigo-500 border border-indigo-500 hover:bg-indigo-500 hover:text-white">
-                  <User2 /> John Doe <ChevronUp className="ml-auto" />
+                  <User2 /> {isSignedIn ? user?.fullName || "User" : "Guest"}{" "}
+                  <ChevronUp className="ml-auto" />
                 </SidebarMenuButton>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuItem>Account</DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href={profileUrl}>Profile</Link>
+                </DropdownMenuItem>
                 <DropdownMenuItem>Settings</DropdownMenuItem>
                 <DropdownMenuItem>Signout</DropdownMenuItem>
               </DropdownMenuContent>
